@@ -17,8 +17,8 @@ in
       kdePackages.kdenlive
       krita
       inkscape-with-extensions
-      # zotero # TODO: 上游有bug
-      # bottles # TODO: 上游有bug, 暂时关闭
+      (bottles.override { removeWarningPopup = true; })
+      freecad
     ];
   };
 }
