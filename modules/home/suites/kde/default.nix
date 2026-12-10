@@ -15,6 +15,9 @@ in
 
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs.kdePackages; [
+      # Calcumator
+      kcalc
+
       # File manager
       dolphin
       dolphin-plugins
