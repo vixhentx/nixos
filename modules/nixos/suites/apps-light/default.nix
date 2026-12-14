@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.vix.suites.apps-light;
@@ -16,6 +16,11 @@ in
     programs.appimage = {
       enable = true;
       binfmt = true;
+      package = pkgs.appimage-run.override {
+        extraPkgs = (pkgs: with pkgs; [
+          pcre2
+        ]);
+      };
     };
   };
 
