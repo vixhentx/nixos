@@ -84,6 +84,7 @@ in
     # Per-tool toggles (all default true when AI is enabled)
     claude.enable = mkToolEnable "Claude Code";
     codex.enable = mkToolEnable "OpenAI Codex CLI";
+    antigravity.enable = mkToolEnable "Google Antigravity CLI";
     opencode.enable = mkToolEnable "OpenCode AI coding agent";
     aider.enable = mkToolEnable "Aider AI pair programming";
     cline.enable = mkToolEnable "VS Code Cline MCP integration";
@@ -96,6 +97,7 @@ in
     ./mcp.nix
     ./claude.nix
     ./codex.nix
+    ./antigravity.nix
     ./opencode.nix
     ./aider.nix
     ./cline.nix

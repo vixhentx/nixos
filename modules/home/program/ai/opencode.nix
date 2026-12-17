@@ -25,6 +25,7 @@ in
       enableMcpIntegration = true;
       context = cfg.sharedPrompt;
       settings = {
+        "$schema" = "https://opencode.ai/config.json";
         model = "openai/gpt-6-astra";
         small_model = "openai/gpt-5.6-terra";
         permission = {
@@ -48,12 +49,6 @@ in
             options = {
               apiKey = "{env:ANTHROPIC_API_KEY}";
               baseURL = "{env:ANTHROPIC_API_BASE}";
-            };
-          };
-          google = {
-            options = {
-              apiKey = "{env:GOOGLE_API_KEY}";
-              baseURL = "{env:GOOGLE_API_BASE}";
             };
           };
         };
