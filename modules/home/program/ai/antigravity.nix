@@ -1,10 +1,79 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, ... }:
 let
   cfg = config.vix.program.ai;
+  cmds = import ./commands.nix;
+  referenceDir = "${config.home.homeDirectory}/reference";
+
+  # Antigravity CLI `command(prefix)` matches literal word prefixes on POSIX
+  # shells, and `command(regex:...)` matches regex patterns.
+  cmdRule = prefix: "command(${prefix})";
+  globToRegex = pattern:
+    lib.replaceStrings
+      [ "\\" "." "+" "?" "(" ")" "[" "]" "{" "}" "^" "$" "|" "*" ]
+      [ "\\\\" "\\." "\\+" "\\?" "\\(" "\\)" "\\[" "\\]" "\\{" "\\}" "\\^" "\\$" "\\|" ".*" ]
+      pattern;
+  cmdGlobRule = pattern: "command(regex:${globToRegex pattern})";
+
+  # MCP tools to auto-allow: read-only tools across all servers. Write/mutating
+  # MCP tools stay gated (ask) to match the command permission policy.
+  mcpAllow = [
+    # Read-only servers — allow every tool.
+    "mcp(context7/*)"
+    "mcp(nixos/*)"
+    "mcp(fetch/*)"
+    "mcp(time/*)"
+    "mcp(sequential-thinking/*)"
+    "mcp(github/*)"
+    # Filesystem — read-only tools.
+    "mcp(filesystem/list_allowed_directories)"
+    "mcp(filesystem/list_directory)"
+    "mcp(filesystem/list_directory_with_sizes)"
+    "mcp(filesystem/directory_tree)"
+    "mcp(filesystem/get_file_info)"
+    "mcp(filesystem/read_file)"
+    "mcp(filesystem/read_text_file)"
+    "mcp(filesystem/read_multiple_files)"
+    "mcp(filesystem/read_media_file)"
+    "mcp(filesystem/search_files)"
+    # Git — read-only tools.
+    "mcp(git/git_status)"
+    "mcp(git/git_log)"
+    "mcp(git/git_diff)"
+    "mcp(git/git_diff_staged)"
+    "mcp(git/git_diff_unstaged)"
+    "mcp(git/git_show)"
+    "mcp(git/git_branch)"
+    # Memory — read-only tools.
+    "mcp(memory/read_graph)"
+    "mcp(memory/search_nodes)"
+    "mcp(memory/open_nodes)"
+  ];
+
+  # Extra filesystem paths aligned with sharedPrompt and claude.nix.
+  fileAllow = [
+    "read_file(${referenceDir})"
+    "write_file(${cfg.knowledgeBaseDir})"
+    "write_file(/tmp)"
+  ];
 in
 {
   config = lib.mkIf (cfg.enable && cfg.antigravity.enable) {
-    home.packages = [ pkgs.antigravity-cli ];
+    programs.antigravity-cli = {
+      enable = true;
+      mutableSettings = true;
+      enableMcpIntegration = true;
+      context.GEMINI = cfg.sharedPrompt;
+      permissions = {
+        allow =
+          (map cmdRule (cmds.gitRead ++ cmds.nixAllowed ++ cmds.buildTools ++ cmds.readTools ++ cmds.gitManage))
+          ++ fileAllow
+          ++ mcpAllow;
+        deny =
+          (map cmdRule cmds.nixDeny)
+          ++ (map cmdGlobRule cmds.dangerousDeny)
+          ++ [ "write_file(${referenceDir})" ];
+      };
+    };
 
     programs.opencode.settings.plugin = lib.mkIf cfg.opencode.enable [
       "opencode-antigravity-auth@2.1.2"
