@@ -19,6 +19,8 @@ in
       package = pkgs.appimage-run.override {
         extraPkgs = (pkgs: with pkgs; [
           pcre2
+          glycin-loaders
+          bubblewrap
         ]);
       };
     };
