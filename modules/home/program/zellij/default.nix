@@ -17,6 +17,10 @@ in
       settings = {
         "show_startup_tips" = false;
       };
+      extraConfig = ''
+        keybinds preset="unlock-first" unlock="Ctrl ]" {
+        }
+      '';
     };
   };
 }
