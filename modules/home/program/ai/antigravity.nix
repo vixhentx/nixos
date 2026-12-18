@@ -55,6 +55,10 @@ let
     "write_file(${cfg.knowledgeBaseDir})"
     "write_file(/tmp)"
   ];
+
+  # Pinned plugin version and static OpenCode v1 model table.
+  # Refresh with ./update-opencode-antigravity-models.sh [version|latest].
+  opencodeAntigravity = builtins.fromJSON (builtins.readFile ./opencode-antigravity-models.json);
 in
 {
   config = lib.mkIf (cfg.enable && cfg.antigravity.enable) {
@@ -75,8 +79,11 @@ in
       };
     };
 
-    programs.opencode.settings.plugin = lib.mkIf cfg.opencode.enable [
-      "opencode-antigravity-auth@2.1.2"
-    ];
+    programs.opencode.settings = lib.mkIf cfg.opencode.enable {
+      plugin = [
+        "${opencodeAntigravity.package}@${opencodeAntigravity.version}"
+      ];
+      provider.google.models = opencodeAntigravity.models;
+    };
   };
 }
