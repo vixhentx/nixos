@@ -44,6 +44,7 @@ in
       xxd
       python3
       gh
+      bubblewrap
     ];
 
     programs.btop.enable = true;

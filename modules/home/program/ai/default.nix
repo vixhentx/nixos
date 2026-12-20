@@ -103,6 +103,7 @@ in
     ./cline.nix
     ./feishu.nix
     ./typst.nix
+    ./sandbox.nix
   ];
 
   # ── Config ─────────────────────────────────────────────
