@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   cfg = config.vix.program.ai;
   cmds = import ./commands.nix;
@@ -78,6 +78,12 @@ in
           ++ [ "write_file(${referenceDir})" ];
       };
     };
+
+    # Antigravity Hub (desktop agent app) has no Home Manager module yet.
+    # It shares ~/.gemini/GEMINI.md and ~/.gemini/config/mcp_config.json (merged
+    # with runtime changes via mutableSettings = true) managed by
+    # programs.antigravity-cli above.
+    home.packages = lib.optional cfg.gui.enable pkgs.antigravity-hub;
 
     programs.opencode.settings = lib.mkIf cfg.opencode.enable {
       plugin = [

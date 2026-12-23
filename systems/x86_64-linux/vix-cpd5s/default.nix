@@ -58,7 +58,10 @@ in
     vix.suites.connection.enable = true;
     vix.suites.dev-server.enable = true;
     vix.secrets.enable = true;
-    vix.program.ai.enable = true;
+    vix.program.ai = {
+      enable = true;
+      gui.enable = true;
+    };
     vix.program.distrobox.enable = true;
     vix.profiles.nvidia.enable = true;
 

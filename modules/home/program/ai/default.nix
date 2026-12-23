@@ -81,10 +81,13 @@ in
       kicad.enable = mkToolEnable "KiCad MCP server";
     };
 
+    # GUI / desktop applications toggle (default false for headless/server hosts)
+    gui.enable = lib.mkEnableOption "GUI / desktop AI applications (e.g. Antigravity Hub)";
+
     # Per-tool toggles (all default true when AI is enabled)
     claude.enable = mkToolEnable "Claude Code";
     codex.enable = mkToolEnable "OpenAI Codex CLI";
-    antigravity.enable = mkToolEnable "Google Antigravity CLI";
+    antigravity.enable = mkToolEnable "Google Antigravity (CLI, and Hub desktop app when gui.enable is true)";
     opencode.enable = mkToolEnable "OpenCode AI coding agent";
     aider.enable = mkToolEnable "Aider AI pair programming";
     cline.enable = mkToolEnable "VS Code Cline MCP integration";
