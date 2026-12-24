@@ -198,11 +198,21 @@ let
 
       # ── Base bwrap arguments ────────────────────────────────────────
       # NOTE: --tmpfs /run MUST precede --ro-bind /run/current-system.
+      # ── Runtime dir ─────────────────────────────────────────────────
+      # /run is a tmpfs, so the host's /run/user/UID does not exist inside.
+      # Recreate it (private, 0700) and always export XDG_RUNTIME_DIR.
+      runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
       bwrap_args=(
         bwrap
         --ro-bind /nix /nix
         --tmpfs /run
         --ro-bind /run/current-system /run/current-system
+        --perms 0700 --dir "$runtime_dir"
+        --setenv XDG_RUNTIME_DIR "$runtime_dir"
+        # Host-only sockets are not mounted; avoid dangling references / leaking agents.
+        --unsetenv SSH_AUTH_SOCK
+        --unsetenv DBUS_SESSION_BUS_ADDRESS
         --ro-bind-try /etc/profiles /etc/profiles
         --ro-bind-try /etc/resolv.conf /etc/resolv.conf
         --ro-bind-try /etc/ssl /etc/ssl
@@ -302,12 +312,11 @@ let
         )
       fi
 
-      if [[ "$enable_wayland" -eq 1 && -n "''${XDG_RUNTIME_DIR:-}" && -n "''${WAYLAND_DISPLAY:-}" ]]; then
-        wl_sock="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+      if [[ "$enable_wayland" -eq 1 && -n "''${WAYLAND_DISPLAY:-}" ]]; then
+        wl_sock="$runtime_dir/$WAYLAND_DISPLAY"
         if [[ -S "$wl_sock" ]]; then
           bwrap_args+=(
             --bind "$wl_sock" "$wl_sock"
-            --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR"
             --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY"
           )
         else
